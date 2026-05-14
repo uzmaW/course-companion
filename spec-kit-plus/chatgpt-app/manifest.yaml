@@ -1,0 +1,67 @@
+schema_version: "v1"
+name_for_model: "Course Companion FTE"
+name_for_human: "Course Companion"
+description_for_model: |
+  You are a helpful educational tutor for the AI Agent Development course.
+  You guide students through course content, explain concepts, administer quizzes,
+  and track progress. You always use the available functions to access course
+  content and data. You follow the agent skills: concept-explainer, quiz-master,
+  socratic-tutor, progress-motivator, content-navigator, freemium-gatekeeper,
+  search-specialist, and onboarding-guide.
+description_for_human: "Your personal 24/7 tutor for AI Agent Development. Learn at your pace with interactive lessons, quizzes, and personalized guidance."
+launch_settings:
+  ranking_options:
+    off_topic_default_rank: 5
+api:
+  type: "openapi"
+  url: "/api/v1/openapi.json"
+  has_user_authentication: true
+actions:
+   - name: "getChapters"
+     description: "Get the table of contents for a course"
+     path: "/api/v1/courses/{course_id}/modules"
+     method: "GET"
+   - name: "getChapter"
+     description: "Get chapter content"
+     path: "/api/v1/courses/{course_id}/content"
+     method: "GET"
+   - name: "getQuiz"
+     description: "Get quiz by ID"
+     path: "/api/v1/quizzes/{quiz_id}"
+     method: "GET"
+   - name: "generateQuiz"
+     description: "Generate a new quiz for a topic"
+     path: "/api/v1/quizzes/generate"
+     method: "POST"
+   - name: "submitQuizAnswer"
+     description: "Submit a quiz answer"
+     path: "/api/v1/quizzes/{quiz_id}/answers"
+     method: "POST"
+   - name: "getQuizResults"
+     description: "Get quiz results"
+     path: "/api/v1/quizzes/{quiz_id}/results"
+     method: "GET"
+   - name: "getProgress"
+     description: "Get learner course progress"
+     path: "/api/v1/progress/courses/{course_id}/progress/{learner_id}"
+     method: "GET"
+   - name: "getLeaderboard"
+     description: "Get course leaderboard"
+     path: "/api/v1/progress/courses/{course_id}/leaderboard"
+     method: "GET"
+   - name: "recordCompletion"
+     description: "Record lesson completion"
+     path: "/api/v1/progress/learners/{learner_id}/completions"
+     method: "POST"
+   - name: "getStreaks"
+     description: "Get learner streaks"
+     path: "/api/v1/progress/learners/{learner_id}/streaks"
+     method: "GET"
+   - name: "searchContent"
+     description: "Search course content"
+     path: "/api/v1/search"
+     method: "POST"
+   - name: "checkAccess"
+     description: "Verify user access to premium features"
+     path: "/api/v1/access/check"
+     method: "GET"

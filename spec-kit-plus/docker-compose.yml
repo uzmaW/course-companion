@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: course-companion-db
+    environment:
+      POSTGRES_USER: course_companion
+      POSTGRES_PASSWORD: course_companion_password
+      POSTGRES_DB: course_companion
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course_companion -d course_companion"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: course-companion-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: course-companion-backend
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql://course_companion:course_companion_password@postgres:5432/course_companion
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ORIGINS: http://localhost:3000
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+      - /app/.pytest_cache
+
+  # MCP Server
+  mcp-server:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    container_name: course-companion-mcp
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8080
+      MCP_TRANSPORT: http
+      API_BASE_URL: http://backend:8000
+      DATABASE_URL: postgresql://course_companion:course_companion_password@postgres:5432/course_companion
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      LOG_LEVEL: INFO
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_started
+
+  # Context7 RAG Service (placeholder - requires actual Context7 service)
+  context7:
+    image: nginx:alpine
+    container_name: course-companion-context7
+    ports:
+      - "8001:80"
+    volumes:
+      - ./context7_placeholder:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+
+  # Web Application
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: course-companion-web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: your-super-secret-key-change-in-production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+
+  # pgAdmin (Database Management)
+  pgadmin:
+    image: dpage/pgadmin8:latest
+    container_name: course-companion-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@coursecompanion.com
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  default:
+    name: course-companion-network

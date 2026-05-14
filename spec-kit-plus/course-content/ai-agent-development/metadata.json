@@ -1,0 +1,17 @@
+{
+  "course_id": "ai-agent-development",
+  "title": "AI Agent Development",
+  "description": "Learn to build intelligent AI agents using Claude Agent SDK and Model Context Protocol.",
+  "difficulty": "intermediate",
+  "estimated_hours": 20,
+  "modules": [
+    {
+      "title": "Foundations",
+      "chapters": ["chapter-01.md", "chapter-02.md", "chapter-03.md"]
+    },
+    {
+      "title": "Core Skills",
+      "chapters": ["chapter-04.md", "chapter-05.md", "chapter-06.md"]
+    }
+  ]
+}

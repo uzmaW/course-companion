@@ -1,0 +1,313 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Course Companion Tutor",
+  "name_for_model": "course_companion",
+  "description_for_human": "Access course content, track learning progress, get AI-powered explanations, and take practice quizzes.",
+  "description_for_model": "Tool for accessing Course Companion educational platform features including course content, progress tracking, quizzes, and AI tutoring.",
+  "auth": {
+    "type": "none"
+  },
+  "actions": [
+    {
+      "name": "get_course_content",
+      "description": "Retrieves course material for a specific topic or module. Returns structured content including objectives, key concepts, examples, and practice exercises.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "module_id": {
+            "type": "string",
+            "description": "Optional module identifier to fetch specific module content"
+          },
+          "topic_id": {
+            "type": "string",
+            "description": "Optional topic identifier to fetch specific topic content"
+          },
+          "depth": {
+            "type": "string",
+            "enum": ["brief", "standard", "detailed"],
+            "description": "Content depth level: 'brief', 'standard', or 'detailed'"
+          }
+        },
+        "required": ["course_id"]
+      }
+    },
+    {
+      "name": "search_course_content",
+      "description": "Searches course materials using semantic search. Returns relevant content ranked by semantic similarity to the query.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "The search query describing what information is needed"
+          },
+          "course_id": {
+            "type": "string",
+            "description": "Optional course ID to limit search to specific course"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return (default 5)"
+          }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "get_learner_path",
+      "description": "Retrieves the recommended learning path for a course. Returns the ordered sequence of modules and topics with estimated completion times.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "learner_id": {
+            "type": "string",
+            "description": "Optional learner ID for personalized recommendations"
+          }
+        },
+        "required": ["course_id"]
+      }
+    },
+    {
+      "name": "get_learner_progress",
+      "description": "Retrieves a learner's progress through a specific course. Returns detailed progress including completed modules, current position, time spent, quiz scores, and achievement badges.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "learner_id": {
+            "type": "string",
+            "description": "The unique identifier of the learner"
+          },
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "include_details": {
+            "type": "boolean",
+            "description": "Whether to include detailed activity breakdown"
+          }
+        },
+        "required": ["learner_id", "course_id"]
+      }
+    },
+    {
+      "name": "record_lesson_complete",
+      "description": "Records the completion of a lesson or module by a learner. Updates progress, awards XP, and may trigger achievements.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "learner_id": {
+            "type": "string",
+            "description": "The unique identifier of the learner"
+          },
+          "lesson_id": {
+            "type": "string",
+            "description": "The unique identifier of the completed lesson"
+          },
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "time_spent_seconds": {
+            "type": "integer",
+            "description": "Time spent on the lesson in seconds"
+          },
+          "score": {
+            "type": "number",
+            "description": "Score for graded assessments (0-100)"
+          }
+        },
+        "required": ["learner_id", "lesson_id", "course_id"]
+      }
+    },
+    {
+      "name": "get_leaderboard",
+      "description": "Retrieves the course leaderboard for competitive learners. Returns a ranked list of learners with their progress percentages and points.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "time_range": {
+            "type": "string",
+            "enum": ["daily", "weekly", "all_time"],
+            "description": "Time range for leaderboard: 'daily', 'weekly', or 'all_time'"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of entries to return (default 10)"
+          }
+        },
+        "required": ["course_id"]
+      }
+    },
+    {
+      "name": "generate_quiz",
+      "description": "Creates a quiz for a specific topic or module. Generates questions with multiple choice, true/false, or short answer formats.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "The unique identifier of the course"
+          },
+          "topic_id": {
+            "type": "string",
+            "description": "The topic to generate questions for"
+          },
+          "num_questions": {
+            "type": "integer",
+            "description": "Number of questions to generate (default 5)"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": ["easy", "medium", "hard", "adaptive"],
+            "description": "Difficulty level: 'easy', 'medium', 'hard', or 'adaptive'"
+          },
+          "question_types": {
+            "type": "array",
+            "description": "Types of questions to include"
+          }
+        },
+        "required": ["course_id", "topic_id"]
+      }
+    },
+    {
+      "name": "submit_quiz_answer",
+      "description": "Submits an answer to a quiz question and provides immediate feedback. Returns whether the answer is correct with explanations.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "quiz_id": {
+            "type": "string",
+            "description": "The unique identifier of the quiz"
+          },
+          "question_id": {
+            "type": "string",
+            "description": "The unique identifier of the question being answered"
+          },
+          "answer": {
+            "type": "string",
+            "description": "The learner's answer"
+          },
+          "learner_id": {
+            "type": "string",
+            "description": "The unique identifier of the learner"
+          }
+        },
+        "required": ["quiz_id", "question_id", "answer", "learner_id"]
+      }
+    },
+    {
+      "name": "get_quiz_results",
+      "description": "Retrieves results for a completed quiz. Returns detailed results including all questions, learner answers, correct answers, score, and areas for improvement.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "quiz_id": {
+            "type": "string",
+            "description": "The unique identifier of the quiz"
+          },
+          "learner_id": {
+            "type": "string",
+            "description": "The unique identifier of the learner"
+          },
+          "include_answers": {
+            "type": "boolean",
+            "description": "Whether to include correct answers in response"
+          }
+        },
+        "required": ["quiz_id", "learner_id"]
+      }
+    },
+    {
+      "name": "explain_concept",
+      "description": "Generates an explanation of a concept at the learner's level. Provides personalized explanations with examples, analogies, and progressive complexity.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "concept": {
+            "type": "string",
+            "description": "The concept to explain"
+          },
+          "learner_id": {
+            "type": "string",
+            "description": "Optional learner ID for personalization"
+          },
+          "depth": {
+            "type": "string",
+            "enum": ["basic", "intermediate", "advanced"],
+            "description": "Explanation depth: 'basic', 'intermediate', or 'advanced'"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["text", "examples", "analogy", "all"],
+            "description": "Format of explanation: 'text', 'examples', 'analogy', or 'all'"
+          },
+          "course_id": {
+            "type": "string",
+            "description": "Optional course ID to ground explanation in course content"
+          }
+        },
+        "required": ["concept"]
+      }
+    },
+    {
+      "name": "socratic_guidance",
+      "description": "Provides Socratic-style guidance for a problem without giving direct answers. Uses progressive hints to help learners discover solutions themselves.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "problem_description": {
+            "type": "string",
+            "description": "Description of the problem the learner is working on"
+          },
+          "current_approach": {
+            "type": "string",
+            "description": "What the learner has tried so far"
+          },
+          "hint_level": {
+            "type": "integer",
+            "description": "Hint intensity 1-5 (1=subtle, 5=near-solution)"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Optional subject area for specialized guidance"
+          }
+        },
+        "required": ["problem_description"]
+      }
+    },
+    {
+      "name": "get_achievements",
+      "description": "Retrieves learner achievements and badges. Returns earned achievements with descriptions, dates earned, and progress toward locked achievements.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "learner_id": {
+            "type": "string",
+            "description": "The unique identifier of the learner"
+          },
+          "course_id": {
+            "type": "string",
+            "description": "Optional course ID to filter achievements"
+          },
+          "include_progress": {
+            "type": "boolean",
+            "description": "Whether to include progress toward unearned achievements"
+          }
+        },
+        "required": ["learner_id"]
+      }
+    }
+  ]
+}
